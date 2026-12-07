@@ -1231,3 +1231,4 @@ h2 small, .pick h2 small, .album h2 small { display: block; font-family: var(--f
   .fam-read { min-width: 92px; min-height: 100px; }
   .syl-modes button { padding: 0 12px; font-size: .95rem; }
 }
+.install.moved { border-color: #F2672E; background: #FFF6F0; }

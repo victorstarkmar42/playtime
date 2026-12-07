@@ -119,7 +119,7 @@ Hoy no se envía nada: no hay cuentas ni red.
 
 ## Publicación
 
-La app se publica en GitHub Pages: https://victorstarkmar42.github.io/playtime/. Cada push a la rama `main` corre las pruebas, compila y publica con [.github/workflows/deploy.yml](.github/workflows/deploy.yml). La app instalada se actualiza la siguiente vez que se abre con internet.
+La app se publica en Firebase Hosting: https://playhour-app.web.app. Cada push a la rama `main` corre las pruebas, compila y publica con [.github/workflows/deploy.yml](.github/workflows/deploy.yml); cada pull request tiene su vista previa. La dirección anterior en GitHub Pages sólo muestra un aviso para mudarse con el progreso. Para publicar a mano: `npm run deploy`. La app instalada se actualiza la siguiente vez que se abre con internet.
 
 Al abrir el enlace, Inicio ofrece **Instalar app** (en iPhone muestra los pasos de Safari). Cuando se publica una versión nueva, la app muestra "Hay una versión nueva · Actualizar".
 

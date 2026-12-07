@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
-import { LOCAL_KEYS } from '../core/storage';
+import { isOldHome, moveLink, NEW_HOME } from '../core/move';
+import { exportData, LOCAL_KEYS } from '../core/storage';
 import { h } from './dom';
 
 /**
@@ -39,6 +40,8 @@ export function installOffer(): 'button' | 'ios' | 'manual' | null {
 /** Fills the home screen's install card (and keeps it current if the browser offers install later). */
 export function renderInstall(target: HTMLElement): void {
   slot = target;
+  // e2e-oldhome: scripts/move-check.mjs (Chrome forces https on *.github.io, so it can't be faked locally)
+  if (isOldHome(location.hostname) || location.search.includes('e2e-oldhome')) return renderMoved(target);
   const offer = installOffer();
   target.hidden = !offer;
   if (!offer) return target.replaceChildren();
@@ -118,4 +121,21 @@ export function setupPwa(root: HTMLElement): void {
       document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
     },
   });
+}
+
+/**
+ * On the old GitHub Pages address: PlayHour lives at a new address now. The button opens it and
+ * carries this device's progress in the link (Mis dibujos stay here: they are too big for a link).
+ */
+function renderMoved(target: HTMLElement): void {
+  target.hidden = false;
+  target.classList.add('moved');
+  target.replaceChildren(
+    h('span', { class: 'inst-ico', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z" fill="#fff" stroke="#22304F" stroke-width="2" stroke-linejoin="round"/><path d="M8 15h8m-3-3 3 3-3 3" stroke="#F2672E" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
+    h('div', { class: 'inst-text' },
+      h('b', null, 'PlayHour tiene nueva dirección'),
+      h('span', null, 'Ahora está en ', h('b', null, NEW_HOME.replace('https://', '').replace(/\/$/, '')), '. Toca el botón para abrirla con tu progreso, ajustes y álbum. Luego instálala otra vez desde ahí. Mis dibujos se quedan en esta dirección: vuelve a agregarlos en la nueva.')),
+    h('div', { class: 'inst-btns' },
+      h('button', { class: 'bigbtn small', onClick: () => location.assign(moveLink(exportData())) }, 'Ir con mi progreso')),
+  );
 }

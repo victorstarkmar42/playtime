@@ -608,7 +608,7 @@ for (const vp of VIEWPORTS) {
   }
   console.log(vp.name, 'back:', trail.map((t) => t.split(' ')[0]).join(' → '));
   const kinds = trail.map((t) => t.split(' ')[0]);
-  if (kinds.join() !== 'maze,games,home,home,home' || trail.some((t) => !t.includes('localhost'))) problems.push(`[${vp.name}] back button: ${trail.join(' | ')}`);
+  if (kinds.join() !== 'maze,games,home,home,home' || trail.some((t) => !t.split(' ')[1]?.startsWith(URL.split('?')[0]))) problems.push(`[${vp.name}] back button: ${trail.join(' | ')}`);
   // Inicio offers the last game, one tap away
   const cont = await page.evaluate(() => document.querySelector('.hcont')?.textContent ?? '');
   if (!cont.includes('Laberinto')) problems.push(`[${vp.name}] seguir jugando: ${cont}`);

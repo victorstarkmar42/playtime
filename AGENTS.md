@@ -14,6 +14,9 @@ npm run preview    # http://localhost:4390
 npm run e2e        # con preview corriendo; Chrome en 4 tamaños de pantalla, capturas en e2e-shots/
 npm run e2e:mypic  # con preview corriendo; Colorea tu dibujo: foto, líneas, guardar, bote, zoom y pegar
 npm run e2e:syl    # con preview corriendo; Sílabas → Familias: leer, contra Robi y completar la palabra
+npm run e2e:move   # con preview corriendo; aviso de mudanza en la dirección vieja y llegada con el progreso (NEW_URL=canal de vista previa)
+npm run deploy     # pruebas, build y publicación en Firebase Hosting (firebase-tools con sesión iniciada)
+npm run deploy:preview  # canal de vista previa "prueba" que vence en 7 días
 ```
 
 Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y `npm run build` deben pasar. Si tocaste pantallas, corre también `npm run e2e` (y `npm run e2e:mypic` si tocaste Colorear, Padres o Mis dibujos; `npm run e2e:syl` si tocaste Sílabas); debe terminar con "No console errors or problems".
@@ -24,7 +27,7 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y `npm run
 - `src/content/`: dibujos (`characters.ts`, `extra.ts`), vocabulario ES/EN, secciones de palabras con dibujo (`wordbank.ts`) y preguntas para padres (`parentquiz.ts`).
 - `src/render/`: canvas de 1200×900; el dibujo vive en una caja de 0–100.
 - `src/ui/screens/`: una pantalla por archivo. Se registran en `src/ui/app.ts` y en `ScreenName` (`src/ui/context.ts`).
-- `src/ui/pwa.ts`: tarjeta para instalar la app (Inicio) y barra "Hay una versión nueva" (el service worker usa `registerType: 'prompt'`).
+- `src/ui/pwa.ts`: tarjeta para instalar la app (Inicio), aviso de mudanza en la dirección vieja de GitHub Pages y barra "Hay una versión nueva" (el service worker usa `registerType: 'prompt'`). La llegada con `#traer=…` se importa en `src/main.ts` antes de crear la app.
 - `src/core/rest.ts` y `src/ui/restbreak.ts`: descansos para los ojos y límite de juego, con planes "sin supervisión" y "con supervisión". Una pantalla con ronda cronometrada debe devolver `busy()` mientras corre, para que el descanso espere.
 - `src/ui/fullscreen.ts`: pantalla completa.
 - `src/core/shapes.ts` + `src/ui/screens/build.ts`: Construye con figuras. Cada figura puede llevar `dots` (su dibujo en Unir puntos) para el botón "Ahora únelo con puntos".
@@ -49,5 +52,5 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y `npm run
 - Al colorear, los rellenos blancos de `details` no tapan la pintura (las líneas se ponen encima como tinta). Aun así, en modo línea evita rellenos de color.
 - Un dibujo nuevo necesita: contorno, cantidad de puntos por edad, `details`, vocabulario y su clave en `CharKey` y `CHARACTER_ORDER`. Las pruebas revisan la separación de los puntos.
 - Anota los cambios visibles en `CHANGELOG.md` y actualiza el `README.md` si cambia lo que incluye la app.
-- El código está en GitHub (rama `main`). Cada push a `main` publica la app en GitHub Pages con `.github/workflows/deploy.yml`.
+- El código está en GitHub (rama `main`). La app vive en Firebase Hosting (proyecto `playhour-app`, https://playhour-app.web.app; `firebase.json` tiene la caché y las cabeceras de seguridad, incluida la CSP: si agregas algo que cargue de otro dominio, agrégalo ahí). Cada push a `main` publica en Firebase con `.github/workflows/deploy.yml` (necesita el secreto `FIREBASE_SERVICE_ACCOUNT_PLAYHOUR_APP`) y cada pull request tiene su vista previa. GitHub Pages sigue publicando la misma app sólo para el aviso de mudanza (`src/core/move.ts`, `renderMoved` en `src/ui/pwa.ts`).
 - **Al terminar cada petición, pregunta siempre al usuario si desea subir los cambios** (commit y push a `main`, que los publica en la página). No hagas commits ni push sin que el usuario lo confirme en esa petición.

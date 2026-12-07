@@ -1,3 +1,4 @@
+import { decodeMove, encodeMove, isOldHome, moveLink, movedText, NEW_HOME } from './move';
 import { FAMILIES, HARD_GROUPS, PRACTICE_WORDS, familyRounds, modesFor, optionCount, robiPace, wordsFor } from './sylfamily';
 import { describe, expect, it } from 'vitest';
 import { cleanPicName, fitRect, LINE_LEVELS, photoInk } from './photo';
@@ -1052,5 +1053,27 @@ describe('las difíciles', () => {
       const v = r.answer.slice(-1);
       expect(r.choices.filter((c) => c.endsWith(v)).length, r.choices.join()).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('mudanza a Firebase Hosting', () => {
+  it('carries the backup in the link fragment and reads it back, accents and emoji included', () => {
+    const data = { app: 'playhour', schema: 1, data: { profile: { name: 'Sofía 🦋' }, progress: { dots: 42 } } };
+    const link = moveLink(data);
+    expect(link.startsWith(`${NEW_HOME}#traer=`)).toBe(true);
+    const text = movedText(link.slice(link.indexOf('#')));
+    expect(text).toBe(encodeMove(data));
+    expect(decodeMove(text!)).toEqual(data);
+  });
+  it('ignores other hashes and broken text', () => {
+    expect(movedText('#otra=1')).toBeNull();
+    expect(movedText('')).toBeNull();
+    expect(decodeMove('%%%')).toBeNull();
+    expect(decodeMove(encodeMove('x').slice(0, 2))).toBeNull();
+  });
+  it('knows the old address', () => {
+    expect(isOldHome('victorstarkmar42.github.io')).toBe(true);
+    expect(isOldHome('playhour-app.web.app')).toBe(false);
+    expect(isOldHome('localhost')).toBe(false);
   });
 });

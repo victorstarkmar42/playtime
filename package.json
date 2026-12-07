@@ -1,7 +1,7 @@
 {
   "name": "playhour",
   "private": true,
-  "version": "0.20.0",
+  "version": "0.21.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "e2e": "node scripts/e2e.mjs",
     "e2e:mypic": "node scripts/mypic-check.mjs",
-    "e2e:syl": "node scripts/syllables-check.mjs"
+    "e2e:syl": "node scripts/syllables-check.mjs",
+    "e2e:move": "node scripts/move-check.mjs",
+    "deploy": "npm test && npm run build && firebase deploy --only hosting",
+    "deploy:preview": "npm run build && firebase hosting:channel:deploy prueba --expires 7d"
   },
   "devDependencies": {
     "puppeteer-core": "^25.18.1",

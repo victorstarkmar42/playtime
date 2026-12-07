@@ -1,18 +1,21 @@
-name: Publicar en GitHub Pages
+name: Publicar
+
+# Push a main: pruebas, build y publicación en Firebase Hosting (https://playhour-app.web.app).
+# Pull request: una vista previa en un canal de Firebase que vence en 7 días (el enlace sale en el PR).
+# GitHub Pages sigue publicando la misma app sólo para que la dirección vieja muestre el aviso
+# "PlayHour tiene nueva dirección" y lleve el progreso; se puede apagar cuando ya nadie la use.
+#
+# Firebase necesita el secreto FIREBASE_SERVICE_ACCOUNT_PLAYHOUR_APP (lo crea `firebase init hosting:github`).
+# Sin el secreto, el paso de Firebase se salta con un aviso y se publica a mano con `npm run deploy`.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -26,13 +29,51 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
-  deploy:
+  firebase:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - id: secret
+        run: echo "ok=${{ secrets.FIREBASE_SERVICE_ACCOUNT_PLAYHOUR_APP != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.secret.outputs.ok != 'true'
+        run: echo "::warning::Falta el secreto FIREBASE_SERVICE_ACCOUNT_PLAYHOUR_APP; no se publicó en Firebase. Corre 'firebase init hosting:github' o publica con 'npm run deploy'."
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.secret.outputs.ok == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PLAYHOUR_APP }}
+          projectId: playhour-app
+          channelId: ${{ github.event_name == 'pull_request' && '' || 'live' }}
+          expires: 7d
+
+  pages:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

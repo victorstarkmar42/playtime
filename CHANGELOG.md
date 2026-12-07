@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.21.0 — 2026-12-07
+
+- **Nueva dirección: https://playhour-app.web.app** (Firebase Hosting). Carga más rápido: los archivos con huella se guardan en el navegador por un año y la página siempre busca la versión nueva. Cabeceras de seguridad: la app sólo carga sus propios archivos y no se puede meter dentro de otra página.
+- **Mudanza con el progreso.** En la dirección anterior (GitHub Pages), Inicio muestra **PlayHour tiene nueva dirección** con el botón **Ir con mi progreso**: abre la nueva dirección y trae ajustes, progreso, álbum y lo practicado. Los datos viajan dentro del enlace, sin pasar por ningún servidor. Mis dibujos se quedan en la dirección anterior.
+
 ## 0.20.0 — 2026-11-28
 
 - **Sílabas → Familias.** Arriba de Sílabas hay dos modos: **Arma palabras** (o Aplausos para 3–4 años) y **Familias**. Se elige una familia (ma me mi mo mu, ta te ti to tu, la le li lo lu, ra re ri ro ru, rra…, ca que qui co cu, ga gue gui go gu, za ce ci zo zu, ch, ll, y, ñ, h y las trabadas bla, bra, pla, tra…) o una de **Las difíciles**: b/d, p/q, m/n, l/r, r/rr, b/v, ca-co-cu/que-qui, ga-go-gu/gue-gui, ce-ci/se-si, ll/y y bra/bla.
